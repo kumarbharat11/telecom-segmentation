@@ -1,0 +1,65 @@
+name: 'telecom_segmentation'
+version: '1.0.0'
+
+profile: 'telecom_segmentation'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  telecom_segmentation:
+    +schema: raw
+    customers:
+      +column_types:
+        customer_id: varchar
+        email: varchar
+        phone_number: varchar
+        signup_date: date
+        subscription_plan: varchar
+        subscription_status: varchar
+        status_change_date: date
+    product_events:
+      +column_types:
+        event_id: varchar
+        customer_id: varchar
+        event_type: varchar
+        event_ts: timestamp
+        event_properties: varchar
+    campaign_interactions:
+      +column_types:
+        interaction_id: varchar
+        customer_id: varchar
+        campaign_id: varchar
+        channel: varchar
+        interaction_type: varchar
+        interaction_ts: timestamp
+    consent_registry:
+      +column_types:
+        customer_id: varchar
+        purpose_code: varchar
+        consent_ts: timestamp
+    consent_purpose_code:
+      +column_types:
+        name: varchar
+        purpose_code: varchar
+        legal_ground: varchar
+
+models:
+  telecom_segmentation:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

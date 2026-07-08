@@ -1,0 +1,100 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: main_raw
+    description: "Raw CSV seed data"
+    tables:
+      - name: customers
+        description: "Customer data with subscription info"
+        columns:
+          - name: customer_id
+            description: "Customer ID (CUST_XXXXXX)"
+            tests:
+              - unique
+              - not_null
+          - name: email
+            description: "Customer email address"
+          - name: phone_number
+            description: "Phone number (messy formats in source)"
+          - name: signup_date
+            description: "Account creation date"
+          - name: subscription_plan
+            description: "Current plan tier: basic, standard, premium"
+            tests:
+              - accepted_values:
+                  values: ['basic', 'standard', 'premium']
+          - name: subscription_status
+            description: "Current subscription state: active, churned, paused"
+            tests:
+              - accepted_values:
+                  values: ['active', 'churned', 'paused']
+          - name: status_change_date
+            description: "Date when subscription_status last changed"
+
+      - name: product_events
+        description: "Product usage events (logins, streams, features, support)"
+        columns:
+          - name: event_id
+            description: "Event ID (EVT_XXXXXXX)"
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "FK to customers.customer_id"
+            tests:
+              - not_null
+          - name: event_type
+            description: "Event type: login, stream_start, feature_use, support_ticket"
+          - name: event_ts
+            description: "When the event occurred"
+          - name: event_properties
+            description: "JSON with extra event attributes"
+
+      - name: campaign_interactions
+        description: "Campaign funnel events"
+        columns:
+          - name: interaction_id
+            description: "Interaction ID (INT_XXXXXXX)"
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "FK to customers.customer_id"
+            tests:
+              - not_null
+          - name: campaign_id
+            description: "Campaign identifier"
+          - name: channel
+            description: "Communication channel: email, push, sms, paid_social"
+          - name: interaction_type
+            description: "Funnel stage: sent, delivered, opened, clicked, unsubscribed"
+          - name: interaction_ts
+            description: "When the interaction occurred"
+
+      - name: consent_registry
+        description: "Consent records (note: customer_id is numeric here, not CUST_ prefixed)"
+        columns:
+          - name: customer_id
+            description: "Numeric customer ID (e.g. 003708) — needs CUST_ prefix to join"
+            tests:
+              - not_null
+          - name: purpose_code
+            description: "FK to consent_purpose_code.purpose_code"
+            tests:
+              - not_null
+          - name: consent_ts
+            description: "When consent was granted"
+
+      - name: consent_purpose_code
+        description: "Lookup table for consent purpose codes"
+        columns:
+          - name: purpose_code
+            description: "Purpose code (PK)"
+            tests:
+              - unique
+              - not_null
+          - name: name
+            description: "Human-readable name"
+          - name: legal_ground
+            description: "GDPR legal basis"

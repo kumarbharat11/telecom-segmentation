@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      Cleaned customers. Phones normalized, email lowercased, plan/status standardized.
+    columns:
+      - name: customer_id
+        description: "Customer ID (CUST_XXXXXX)"
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: "Email (lowercased, trimmed)"
+      - name: phone_number
+        description: "Phone number (cleaned, first number only)"
+      - name: signup_date
+        description: "Account creation date"
+        tests:
+          - not_null
+      - name: subscription_plan
+        description: "Current plan tier: basic, standard, premium"
+        tests:
+          - accepted_values:
+              values: ['basic', 'standard', 'premium']
+      - name: subscription_status
+        description: "Current subscription state: active, churned, paused"
+        tests:
+          - accepted_values:
+              values: ['active', 'churned', 'paused']
+      - name: status_change_date
+        description: "Date when subscription_status last changed"
+
+  - name: stg_product_events
+    description: >
+      Product events with normalized types and extracted event_date.
+    columns:
+      - name: event_id
+        description: "Event ID"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "FK to customers"
+        tests:
+          - not_null
+      - name: event_type
+        description: "Type: login, stream_start, feature_use, support_ticket"
+        tests:
+          - accepted_values:
+              values: ['login', 'stream_start', 'feature_use', 'support_ticket']
+      - name: event_ts
+        description: "Event timestamp"
+      - name: event_date
+        description: "Date part of event_ts"
+      - name: event_properties
+        description: "JSON event attributes"
+
+  - name: stg_campaign_interactions
+    description: >
+      Campaign interactions with standardized channel and type values.
+    columns:
+      - name: interaction_id
+        description: "Interaction ID"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "FK to customers"
+        tests:
+          - not_null
+      - name: campaign_id
+        description: "Campaign identifier"
+      - name: channel
+        description: "Communication channel: email, push, sms, paid_social"
+        tests:
+          - accepted_values:
+              values: ['email', 'push', 'sms', 'paid_social']
+      - name: interaction_type
+        description: "Funnel stage: sent, delivered, opened, clicked, unsubscribed"
+        tests:
+          - accepted_values:
+              values: ['sent', 'delivered', 'opened', 'clicked', 'unsubscribed']
+      - name: interaction_ts
+        description: "Interaction timestamp"
+      - name: interaction_date
+        description: "Date part of interaction_ts"
+
+  - name: stg_consent_registry
+    description: >
+      Consent records with customer_id padded to CUST_XXXXXX format.
+    columns:
+      - name: customer_id
+        description: "Customer ID (padded from numeric to CUST_XXXXXX)"
+        tests:
+          - not_null
+      - name: purpose_code
+        description: "Purpose code (FK to consent_purpose_code)"
+        tests:
+          - not_null
+      - name: consent_ts
+        description: "Timestamp when consent was granted"
+
+  - name: stg_consent_purpose_code
+    description: >
+      Consent purpose codes with GDPR legal basis.
+    columns:
+      - name: purpose_code
+        description: "Purpose code"
+        tests:
+          - unique
+          - not_null
+      - name: purpose_name
+        description: "Purpose name"
+      - name: legal_ground
+        description: "GDPR legal basis for this purpose"

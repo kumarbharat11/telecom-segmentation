@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: int_customer_engagement_metrics
+    description: >
+      Per-customer engagement metrics: logins, active days, open rates, support tickets etc.
+      All windowed off a configurable reference_date (default 2025-07-03).
+    columns:
+      - name: customer_id
+        description: "Customer ID"
+        tests:
+          - unique
+          - not_null
+      - name: subscription_plan
+        description: "Plan: basic, standard, premium"
+      - name: subscription_status
+        description: "Status: active, churned, paused"
+      - name: status_change_date
+        description: "Last status change"
+      - name: signup_date
+        description: "Account creation date"
+      - name: total_logins_30d
+        description: "Logins in last 30 days"
+      - name: last_activity_date
+        description: "Most recent event date"
+      - name: days_since_last_activity
+        description: "Days since last event (999 if never active)"
+      - name: total_support_tickets_90d
+        description: "Support tickets in last 90 days"
+      - name: delivered_count_60d
+        description: "Campaigns delivered in last 60d"
+      - name: opened_count_60d
+        description: "Campaigns opened in last 60d"
+      - name: open_rate_60d
+        description: "Opens / deliveries, capped at 1.0"
+      - name: active_days_last_14d
+        description: "Distinct active days in last 14d"
+      - name: active_days_prior_14d
+        description: "Active days 15-28 days ago (for decline comparison)"
+      - name: active_days_30_60d_ago
+        description: "Active days in the 30-60d ago window"
+      - name: pre_churn_open_rate
+        description: "Campaign open rate before churn (churned customers only)"
+
+  - name: int_marketing_consent
+    description: >
+      Customers with at least one marketing consent (PP_011–PP_017).
+      Used as a filter for segment eligibility.
+    columns:
+      - name: customer_id
+        description: "Customer ID (has consent)"
+        tests:
+          - unique
+          - not_null
+      - name: has_marketing_consent
+        description: "Always true here — customers without consent aren't in this model"

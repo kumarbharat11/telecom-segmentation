@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: mart_audience_segments
+    description: >
+      One row per customer per segment. Only customers with marketing consent show up.
+      A customer can be in multiple segments.
+    columns:
+      - name: customer_id
+        description: "Customer ID"
+        tests:
+          - not_null
+      - name: segment_name
+        description: "Segment name"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['high_value_engaged', 'at_risk_dormant', 'upgrade_candidate', 'winback_target', 'engagement_declining']
+      - name: subscription_plan
+        description: "Plan at time of segmentation"
+      - name: subscription_status
+        description: "Status at time of segmentation"
+      - name: is_in_segment
+        description: "Always true (only assigned segments are rows)"
+
+  - name: mart_customer_segment_summary
+    description: >
+      Wide format: one row per eligible customer with boolean segment flags.
+      Good for dashboards and marketing platform exports.
+    columns:
+      - name: customer_id
+        description: "Customer ID"
+        tests:
+          - unique
+          - not_null
+      - name: is_high_value_engaged
+        description: "In high_value_engaged segment"
+      - name: is_at_risk_dormant
+        description: "In at_risk_dormant segment"
+      - name: is_upgrade_candidate
+        description: "In upgrade_candidate segment"
+      - name: is_winback_target
+        description: "In winback_target segment"
+      - name: is_engagement_declining
+        description: "In engagement_declining segment"
+      - name: total_segments_assigned
+        description: "How many segments this customer is in"
+      - name: segment_computed_date
+        description: "Reference date used for calculations"
+      - name: model_run_at
+        description: "When the model last ran"

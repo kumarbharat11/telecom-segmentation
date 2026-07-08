@@ -1,0 +1,7 @@
+telecom_segmentation:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "telecom_segmentation.duckdb"
+      threads: 4
